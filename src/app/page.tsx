@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   Wifi,
   Car,
@@ -24,7 +25,6 @@ import {
   Baby,
   Dog,
 } from "lucide-react";
-import { useState } from "react";
 
 /* ───── animation helpers ───── */
 const fadeUp = {
@@ -32,7 +32,11 @@ const fadeUp = {
   visible: (i: number = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, delay: i * 0.15, ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number] },
+    transition: {
+      duration: 0.7,
+      delay: i * 0.15,
+      ease: [0.25, 0.46, 0.45, 0.94] as [number, number, number, number],
+    },
   }),
 };
 
@@ -48,8 +52,8 @@ const rooms = [
     price: "18 000",
     size: "28 m²",
     guests: "2 fő",
-    color: "from-sage/20 to-sage-light/10",
-    accent: "bg-sage",
+    image:
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80",
   },
   {
     name: "Tölgyfa Apartman",
@@ -57,8 +61,8 @@ const rooms = [
     price: "28 000",
     size: "45 m²",
     guests: "4 fő",
-    color: "from-walnut/10 to-wheat/20",
-    accent: "bg-walnut",
+    image:
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80",
   },
   {
     name: "Napsugár Szoba",
@@ -66,8 +70,8 @@ const rooms = [
     price: "22 000",
     size: "32 m²",
     guests: "2 fő",
-    color: "from-gold/15 to-gold-light/10",
-    accent: "bg-gold",
+    image:
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80",
   },
 ];
 
@@ -105,12 +109,36 @@ const reviews = [
 ];
 
 const gallery = [
-  { label: "Kert", color: "bg-sage/30" },
-  { label: "Szoba", color: "bg-walnut/20" },
-  { label: "Reggeli", color: "bg-gold/20" },
-  { label: "Terasz", color: "bg-terracotta/15" },
-  { label: "Balaton", color: "bg-sky-200/50" },
-  { label: "Környék", color: "bg-forest/10" },
+  {
+    label: "Kert",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&q=80",
+    span: "md:col-span-2 md:row-span-2",
+  },
+  {
+    label: "Szoba",
+    image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80",
+    span: "",
+  },
+  {
+    label: "Reggeli",
+    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80",
+    span: "",
+  },
+  {
+    label: "Terasz",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80",
+    span: "md:col-span-2",
+  },
+  {
+    label: "Balaton",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+    span: "",
+  },
+  {
+    label: "Környék",
+    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80",
+    span: "",
+  },
 ];
 
 const navLinks = [
@@ -131,6 +159,7 @@ export default function Home() {
   });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 150]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
 
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -139,11 +168,13 @@ export default function Home() {
       {/* ═══ NAVBAR ═══ */}
       <nav className="fixed top-0 inset-x-0 z-50 warm-glass">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="#" className="font-serif text-2xl font-semibold text-walnut-dark tracking-wide">
+          <a
+            href="#"
+            className="font-serif text-2xl font-semibold text-walnut-dark tracking-wide"
+          >
             Tölgyfa <span className="text-gold">Panzió</span>
           </a>
 
-          {/* desktop links */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((l) => (
               <a
@@ -162,7 +193,6 @@ export default function Home() {
             </a>
           </div>
 
-          {/* mobile toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             className="md:hidden text-walnut-dark"
@@ -172,7 +202,6 @@ export default function Home() {
           </button>
         </div>
 
-        {/* mobile menu */}
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -204,11 +233,19 @@ export default function Home() {
       {/* ═══ HERO ═══ */}
       <section
         ref={heroRef}
-        className="relative min-h-screen flex items-center justify-center overflow-hidden grain-overlay"
+        className="relative min-h-screen flex items-center justify-center overflow-hidden"
       >
-        {/* background placeholder */}
-        <div className="absolute inset-0 bg-gradient-to-br from-forest/20 via-sage/15 to-gold/10" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,transparent_40%,var(--color-cream)_100%)]" />
+        {/* background image */}
+        <motion.div style={{ scale: heroScale }} className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1920&q=80"
+            alt="Panzió kert és épület"
+            fill
+            className="object-cover"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-charcoal/50 via-charcoal/30 to-cream" />
+        </motion.div>
 
         <motion.div
           style={{ y: heroY, opacity: heroOpacity }}
@@ -219,7 +256,7 @@ export default function Home() {
             initial="hidden"
             animate="visible"
             custom={0}
-            className="text-sm uppercase tracking-[0.3em] text-walnut-light font-medium mb-6"
+            className="text-sm uppercase tracking-[0.3em] text-cream/80 font-medium mb-6"
           >
             Balatonszemes &mdash; Déli part
           </motion.p>
@@ -229,11 +266,11 @@ export default function Home() {
             initial="hidden"
             animate="visible"
             custom={1}
-            className="font-serif text-6xl md:text-8xl font-semibold text-walnut-dark leading-[1.1] mb-6"
+            className="font-serif text-6xl md:text-8xl font-semibold text-cream leading-[1.1] mb-6 drop-shadow-lg"
           >
             Tölgyfa
             <br />
-            <span className="italic font-light text-gold">Panzió</span>
+            <span className="italic font-light text-gold-light">Panzió</span>
           </motion.h1>
 
           <motion.p
@@ -241,7 +278,7 @@ export default function Home() {
             initial="hidden"
             animate="visible"
             custom={2}
-            className="text-lg md:text-xl text-walnut-light max-w-xl mx-auto mb-10 text-balance"
+            className="text-lg md:text-xl text-cream/90 max-w-xl mx-auto mb-10 text-balance"
           >
             Nyugalom, természet és vendégszeretet a Balaton partján. Fedezze fel a
             déli part rejtett kincsét.
@@ -256,13 +293,13 @@ export default function Home() {
           >
             <a
               href="#szobak"
-              className="px-8 py-4 rounded-full bg-walnut-dark text-cream font-semibold text-base hover:bg-walnut transition-colors"
+              className="px-8 py-4 rounded-full bg-cream text-walnut-dark font-semibold text-base hover:bg-white transition-colors shadow-lg"
             >
               Szobáink megtekintése
             </a>
             <a
               href="#rolunk"
-              className="px-8 py-4 rounded-full border-2 border-walnut-dark text-walnut-dark font-semibold text-base hover:bg-walnut-dark hover:text-cream transition-colors"
+              className="px-8 py-4 rounded-full border-2 border-cream/60 text-cream font-semibold text-base hover:bg-cream/10 transition-colors"
             >
               Tudjon meg többet
             </a>
@@ -272,7 +309,7 @@ export default function Home() {
         <motion.div
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-walnut-light z-10"
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 text-cream/70 z-10"
         >
           <ChevronDown size={28} />
         </motion.div>
@@ -288,16 +325,17 @@ export default function Home() {
             viewport={{ once: true, margin: "-100px" }}
             className="grid md:grid-cols-2 gap-16 items-center"
           >
-            {/* image placeholder */}
             <motion.div
               variants={fadeUp}
-              className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br from-sage/20 via-wheat/30 to-gold/10 flex items-center justify-center"
+              className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl"
             >
-              <div className="text-center">
-                <TreePine size={64} className="mx-auto text-sage mb-4" />
-                <p className="text-walnut-light text-sm">Panzió fotó</p>
-              </div>
-              <div className="absolute top-4 left-4 px-4 py-2 rounded-full bg-cream/80 backdrop-blur-sm text-sm font-medium text-walnut-dark">
+              <Image
+                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+                alt="A Tölgyfa Panzió épülete"
+                fill
+                className="object-cover"
+              />
+              <div className="absolute top-4 left-4 px-4 py-2 rounded-full bg-cream/90 backdrop-blur-sm text-sm font-medium text-walnut-dark shadow-md">
                 Családi vállalkozás 2008 óta
               </div>
             </motion.div>
@@ -318,30 +356,46 @@ export default function Home() {
                 <span className="italic text-gold">családtag lesz</span>
               </motion.h2>
               <motion.div variants={fadeUp} className="section-divider !mx-0 mb-8" />
-              <motion.p variants={fadeUp} className="text-walnut-light leading-relaxed mb-6">
-                A Tölgyfa Panzió 2008 óta várja vendégeit a festői Balatonszemesen.
-                Családi vállalkozásként indultunk, és azóta is ugyanazzal a szeretettel
-                és odafigyeléssel fogadjuk minden vendégünket.
+              <motion.p
+                variants={fadeUp}
+                className="text-walnut-light leading-relaxed mb-6"
+              >
+                A Tölgyfa Panzió 2008 óta várja vendégeit a festői
+                Balatonszemesen. Családi vállalkozásként indultunk, és azóta is
+                ugyanazzal a szeretettel és odafigyeléssel fogadjuk minden
+                vendégünket.
               </motion.p>
-              <motion.p variants={fadeUp} className="text-walnut-light leading-relaxed mb-8">
-                Panzónk egy gyönyörű, fákkal övezett telken helyezkedik el, mindössze
-                300 méterre a Balatontól. A csendes, nyugodt környezet ideális a
-                kikapcsolódáshoz, miközben a strand és a település központja is
-                könnyen elérhető.
+              <motion.p
+                variants={fadeUp}
+                className="text-walnut-light leading-relaxed mb-8"
+              >
+                Panziónk egy gyönyörű, fákkal övezett telken helyezkedik el,
+                mindössze 300 méterre a Balatontól. A csendes, nyugodt környezet
+                ideális a kikapcsolódáshoz, miközben a strand és a település
+                központja is könnyen elérhető.
               </motion.p>
-              <motion.div variants={fadeUp} className="flex items-center gap-8">
+              <motion.div
+                variants={fadeUp}
+                className="flex items-center gap-8"
+              >
                 <div>
-                  <p className="font-serif text-3xl font-semibold text-walnut-dark">15+</p>
+                  <p className="font-serif text-3xl font-semibold text-walnut-dark">
+                    15+
+                  </p>
                   <p className="text-sm text-walnut-light">Év tapasztalat</p>
                 </div>
                 <div className="w-px h-12 bg-wheat" />
                 <div>
-                  <p className="font-serif text-3xl font-semibold text-walnut-dark">2000+</p>
+                  <p className="font-serif text-3xl font-semibold text-walnut-dark">
+                    2000+
+                  </p>
                   <p className="text-sm text-walnut-light">Elégedett vendég</p>
                 </div>
                 <div className="w-px h-12 bg-wheat" />
                 <div>
-                  <p className="font-serif text-3xl font-semibold text-walnut-dark">4.9</p>
+                  <p className="font-serif text-3xl font-semibold text-walnut-dark">
+                    4.9
+                  </p>
                   <p className="text-sm text-walnut-light">Google értékelés</p>
                 </div>
               </motion.div>
@@ -396,32 +450,62 @@ export default function Home() {
                 custom={i}
                 className="group rounded-2xl overflow-hidden bg-cream border border-wheat/30 hover-lift"
               >
-                {/* image placeholder */}
-                <div
-                  className={`aspect-[4/3] bg-gradient-to-br ${room.color} flex items-center justify-center relative overflow-hidden`}
-                >
-                  <Sun size={48} className="text-walnut-light/40" />
-                  <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-cream/80 backdrop-blur-sm text-sm font-semibold text-walnut-dark">
+                <div className="aspect-[4/3] relative overflow-hidden">
+                  <Image
+                    src={room.image}
+                    alt={room.name}
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/40 to-transparent" />
+                  <div className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-cream/90 backdrop-blur-sm text-sm font-semibold text-walnut-dark shadow-md">
                     {room.price} Ft / éj
                   </div>
                 </div>
                 <div className="p-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`w-2 h-2 rounded-full ${room.accent}`} />
-                    <h3 className="font-serif text-2xl font-semibold text-walnut-dark">
-                      {room.name}
-                    </h3>
-                  </div>
-                  <p className="text-walnut-light text-sm leading-relaxed mb-4">{room.desc}</p>
-                  <div className="flex items-center gap-4 text-xs text-stone">
-                    <span className="px-3 py-1 rounded-full bg-linen">{room.size}</span>
-                    <span className="px-3 py-1 rounded-full bg-linen">{room.guests}</span>
-                    <span className="px-3 py-1 rounded-full bg-linen">Légkondicionált</span>
+                  <h3 className="font-serif text-2xl font-semibold text-walnut-dark mb-2">
+                    {room.name}
+                  </h3>
+                  <p className="text-walnut-light text-sm leading-relaxed mb-4">
+                    {room.desc}
+                  </p>
+                  <div className="flex items-center gap-3 text-xs text-stone">
+                    <span className="px-3 py-1 rounded-full bg-linen">
+                      {room.size}
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-linen">
+                      {room.guests}
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-linen">
+                      Légkondicionált
+                    </span>
                   </div>
                 </div>
               </motion.div>
             ))}
           </motion.div>
+        </div>
+      </section>
+
+      {/* ═══ FULL-WIDTH IMAGE BREAK ═══ */}
+      <section className="relative h-[50vh] overflow-hidden">
+        <Image
+          src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1920&q=80"
+          alt="Balaton naplemente"
+          fill
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-charcoal/30" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="font-serif text-3xl md:text-5xl text-cream text-center italic font-light drop-shadow-lg px-6"
+          >
+            &ldquo;A Balaton varázsa minden napfelkeltével újjászületik&rdquo;
+          </motion.p>
         </div>
       </section>
 
@@ -455,22 +539,26 @@ export default function Home() {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-50px" }}
-            className="grid grid-cols-2 md:grid-cols-3 gap-4"
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[250px]"
           >
             {gallery.map((item, i) => (
               <motion.div
                 key={item.label}
                 variants={fadeUp}
                 custom={i}
-                className={`group relative aspect-square rounded-xl overflow-hidden ${item.color} flex items-center justify-center cursor-pointer`}
+                className={`group relative rounded-xl overflow-hidden cursor-pointer ${item.span}`}
               >
-                <div className="text-center">
-                  <p className="font-serif text-2xl font-semibold text-walnut-dark/60 group-hover:text-walnut-dark transition-colors">
+                <Image
+                  src={item.image}
+                  alt={item.label}
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/40 transition-colors duration-500 flex items-center justify-center">
+                  <p className="font-serif text-xl text-cream opacity-0 group-hover:opacity-100 transition-opacity duration-500 drop-shadow-lg">
                     {item.label}
                   </p>
-                  <p className="text-xs text-walnut-light/60 mt-1">Fotó helye</p>
                 </div>
-                <div className="absolute inset-0 bg-walnut-dark/0 group-hover:bg-walnut-dark/10 transition-colors duration-500" />
               </motion.div>
             ))}
           </motion.div>
@@ -478,7 +566,21 @@ export default function Home() {
       </section>
 
       {/* ═══ AMENITIES ═══ */}
-      <section id="szolgaltatasok" className="py-24 md:py-32 px-6 bg-walnut-dark relative grain-overlay">
+      <section
+        id="szolgaltatasok"
+        className="py-24 md:py-32 px-6 relative overflow-hidden"
+      >
+        {/* background image */}
+        <div className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=1920&q=80"
+            alt="Természet"
+            fill
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-walnut-dark/90" />
+        </div>
+
         <div className="max-w-6xl mx-auto relative z-10">
           <motion.div
             initial="hidden"
@@ -500,8 +602,12 @@ export default function Home() {
               Szolgáltatásaink
             </motion.h2>
             <motion.div variants={fadeUp} className="section-divider mb-6" />
-            <motion.p variants={fadeUp} className="text-stone-light max-w-2xl mx-auto text-balance">
-              Mindenre gondoltunk, hogy az Ön pihenése zavartalan és kényelmes legyen.
+            <motion.p
+              variants={fadeUp}
+              className="text-stone-light max-w-2xl mx-auto text-balance"
+            >
+              Mindenre gondoltunk, hogy az Ön pihenése zavartalan és kényelmes
+              legyen.
             </motion.p>
           </motion.div>
 
@@ -517,9 +623,12 @@ export default function Home() {
                 key={a.label}
                 variants={fadeUp}
                 custom={i}
-                className="group p-6 rounded-xl border border-walnut/40 hover:border-gold/40 bg-walnut/20 hover:bg-walnut/30 transition-all duration-300"
+                className="group p-6 rounded-xl border border-cream/10 hover:border-gold/30 bg-cream/5 hover:bg-cream/10 backdrop-blur-sm transition-all duration-300"
               >
-                <a.icon size={28} className="text-gold mb-4 group-hover:text-gold-light transition-colors" />
+                <a.icon
+                  size={28}
+                  className="text-gold mb-4 group-hover:text-gold-light transition-colors"
+                />
                 <h3 className="font-semibold text-cream mb-1">{a.label}</h3>
                 <p className="text-sm text-stone-light">{a.desc}</p>
               </motion.div>
@@ -583,7 +692,9 @@ export default function Home() {
                       .join("")}
                   </div>
                   <div>
-                    <p className="font-semibold text-walnut-dark text-sm">{r.name}</p>
+                    <p className="font-semibold text-walnut-dark text-sm">
+                      {r.name}
+                    </p>
                     <p className="text-xs text-stone">{r.date}</p>
                   </div>
                 </div>
@@ -618,7 +729,10 @@ export default function Home() {
                 <br />
                 <span className="italic text-gold">meg minket?</span>
               </motion.h2>
-              <motion.div variants={fadeUp} className="section-divider !mx-0 mb-8" />
+              <motion.div
+                variants={fadeUp}
+                className="section-divider !mx-0 mb-8"
+              />
 
               <motion.div variants={fadeUp} className="space-y-6">
                 <div className="flex items-start gap-4">
@@ -647,7 +761,9 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="font-semibold text-walnut-dark">E-mail</p>
-                    <p className="text-walnut-light text-sm">info@tolgyfa-panzio.hu</p>
+                    <p className="text-walnut-light text-sm">
+                      info@tolgyfa-panzio.hu
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -664,16 +780,21 @@ export default function Home() {
               </motion.div>
             </div>
 
-            {/* map placeholder */}
+            {/* map embed */}
             <motion.div
               variants={fadeUp}
-              className="aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-sage/10 via-linen to-wheat/20 flex items-center justify-center border border-wheat/30"
+              className="aspect-square rounded-2xl overflow-hidden border border-wheat/30 shadow-lg"
             >
-              <div className="text-center">
-                <MapPin size={48} className="mx-auto text-walnut-light/50 mb-3" />
-                <p className="text-walnut-light text-sm">Térkép helye</p>
-                <p className="text-xs text-stone mt-1">Google Maps beágyazás</p>
-              </div>
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11073.45!2d17.77!3d46.83!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47690e4c5b6f5a9d%3A0x400c4290c1e1280!2sBalatonszemes!5e0!3m2!1shu!2shu!4v1700000000000!5m2!1shu!2shu"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="Tölgyfa Panzió helye a térképen"
+              />
             </motion.div>
           </motion.div>
         </div>
@@ -682,8 +803,19 @@ export default function Home() {
       {/* ═══ CONTACT / CTA ═══ */}
       <section
         id="kapcsolat"
-        className="py-24 md:py-32 px-6 bg-gradient-to-br from-walnut-dark via-charcoal to-walnut-dark relative grain-overlay"
+        className="py-24 md:py-32 px-6 relative overflow-hidden"
       >
+        {/* background image */}
+        <div className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1920&q=80"
+            alt="Hotel este"
+            fill
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-charcoal/85" />
+        </div>
+
         <div className="max-w-4xl mx-auto relative z-10">
           <motion.div
             initial="hidden"
@@ -705,9 +837,12 @@ export default function Home() {
               Lépjen kapcsolatba velünk
             </motion.h2>
             <motion.div variants={fadeUp} className="section-divider mb-6" />
-            <motion.p variants={fadeUp} className="text-stone-light max-w-xl mx-auto text-balance">
-              Kérdése van vagy szeretne szobát foglalni? Írjon nekünk, és 24 órán
-              belül válaszolunk!
+            <motion.p
+              variants={fadeUp}
+              className="text-stone-light max-w-xl mx-auto text-balance"
+            >
+              Kérdése van vagy szeretne szobát foglalni? Írjon nekünk, és 24
+              órán belül válaszolunk!
             </motion.p>
           </motion.div>
 
@@ -720,27 +855,33 @@ export default function Home() {
             onSubmit={(e) => e.preventDefault()}
           >
             <motion.div variants={fadeUp}>
-              <label className="block text-sm font-medium text-stone-light mb-2">Név</label>
+              <label className="block text-sm font-medium text-stone-light mb-2">
+                Név
+              </label>
               <input
                 type="text"
                 placeholder="Az Ön neve"
-                className="w-full px-4 py-3 rounded-xl bg-walnut/30 border border-walnut/40 text-cream placeholder-stone focus:outline-none focus:border-gold/60 transition-colors"
+                className="w-full px-4 py-3 rounded-xl bg-cream/10 border border-cream/20 text-cream placeholder-stone focus:outline-none focus:border-gold/60 backdrop-blur-sm transition-colors"
               />
             </motion.div>
             <motion.div variants={fadeUp}>
-              <label className="block text-sm font-medium text-stone-light mb-2">E-mail</label>
+              <label className="block text-sm font-medium text-stone-light mb-2">
+                E-mail
+              </label>
               <input
                 type="email"
                 placeholder="pelda@email.hu"
-                className="w-full px-4 py-3 rounded-xl bg-walnut/30 border border-walnut/40 text-cream placeholder-stone focus:outline-none focus:border-gold/60 transition-colors"
+                className="w-full px-4 py-3 rounded-xl bg-cream/10 border border-cream/20 text-cream placeholder-stone focus:outline-none focus:border-gold/60 backdrop-blur-sm transition-colors"
               />
             </motion.div>
             <motion.div variants={fadeUp}>
-              <label className="block text-sm font-medium text-stone-light mb-2">Telefon</label>
+              <label className="block text-sm font-medium text-stone-light mb-2">
+                Telefon
+              </label>
               <input
                 type="tel"
                 placeholder="+36 ..."
-                className="w-full px-4 py-3 rounded-xl bg-walnut/30 border border-walnut/40 text-cream placeholder-stone focus:outline-none focus:border-gold/60 transition-colors"
+                className="w-full px-4 py-3 rounded-xl bg-cream/10 border border-cream/20 text-cream placeholder-stone focus:outline-none focus:border-gold/60 backdrop-blur-sm transition-colors"
               />
             </motion.div>
             <motion.div variants={fadeUp}>
@@ -749,21 +890,23 @@ export default function Home() {
               </label>
               <input
                 type="date"
-                className="w-full px-4 py-3 rounded-xl bg-walnut/30 border border-walnut/40 text-cream focus:outline-none focus:border-gold/60 transition-colors"
+                className="w-full px-4 py-3 rounded-xl bg-cream/10 border border-cream/20 text-cream focus:outline-none focus:border-gold/60 backdrop-blur-sm transition-colors"
               />
             </motion.div>
             <motion.div variants={fadeUp} className="md:col-span-2">
-              <label className="block text-sm font-medium text-stone-light mb-2">Üzenet</label>
+              <label className="block text-sm font-medium text-stone-light mb-2">
+                Üzenet
+              </label>
               <textarea
                 rows={4}
                 placeholder="Írja le kérését vagy kérdését..."
-                className="w-full px-4 py-3 rounded-xl bg-walnut/30 border border-walnut/40 text-cream placeholder-stone focus:outline-none focus:border-gold/60 transition-colors resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-cream/10 border border-cream/20 text-cream placeholder-stone focus:outline-none focus:border-gold/60 backdrop-blur-sm transition-colors resize-none"
               />
             </motion.div>
             <motion.div variants={fadeUp} className="md:col-span-2 text-center">
               <button
                 type="submit"
-                className="px-10 py-4 rounded-full bg-gold text-walnut-dark font-semibold text-base hover:bg-gold-light transition-colors"
+                className="px-10 py-4 rounded-full bg-gold text-walnut-dark font-semibold text-base hover:bg-gold-light transition-colors shadow-lg"
               >
                 Üzenet küldése
               </button>
@@ -800,7 +943,9 @@ export default function Home() {
               </div>
             </div>
             <div>
-              <h4 className="font-semibold text-cream mb-4">Kövessen minket</h4>
+              <h4 className="font-semibold text-cream mb-4">
+                Kövessen minket
+              </h4>
               <div className="flex gap-4">
                 <a
                   href="#"
@@ -826,7 +971,9 @@ export default function Home() {
               &copy; 2024 Tölgyfa Panzió. Minden jog fenntartva.
             </p>
             <p className="text-xs text-stone flex items-center gap-1">
-              Készítette <Heart size={12} className="text-terracotta" /> Prometheus Digital
+              Készítette{" "}
+              <Heart size={12} className="text-terracotta" /> Prometheus
+              Digital
             </p>
           </div>
         </div>
