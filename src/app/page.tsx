@@ -53,7 +53,7 @@ const rooms = [
     size: "28 m²",
     guests: "2 fő",
     image:
-      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800&q=80",
+      "https://images.unsplash.com/photo-1698927100805-2a32718a7e05?w=800&q=80",
   },
   {
     name: "Tölgyfa Apartman",
@@ -62,7 +62,7 @@ const rooms = [
     size: "45 m²",
     guests: "4 fő",
     image:
-      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80",
+      "https://images.unsplash.com/photo-1535312800630-1c173409799a?w=800&q=80",
   },
   {
     name: "Napsugár Szoba",
@@ -71,7 +71,7 @@ const rooms = [
     size: "32 m²",
     guests: "2 fő",
     image:
-      "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&q=80",
+      "https://images.unsplash.com/photo-1771466883546-a988d001f5ba?w=800&q=80",
   },
 ];
 
@@ -111,32 +111,32 @@ const reviews = [
 const gallery = [
   {
     label: "Kert",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1758994994988-95f45bfda6a2?w=800&q=80",
     span: "md:col-span-2 md:row-span-2",
   },
   {
     label: "Szoba",
-    image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1766431014990-39bb54f64f50?w=600&q=80",
     span: "",
   },
   {
     label: "Reggeli",
-    image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1702748580634-29a3969e9274?w=600&q=80",
     span: "",
   },
   {
     label: "Terasz",
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1759866614095-d867221143f7?w=800&q=80",
     span: "md:col-span-2",
   },
   {
     label: "Balaton",
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1699638681974-b82308adfe2c?w=600&q=80",
     span: "",
   },
   {
     label: "Környék",
-    image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&q=80",
+    image: "https://images.unsplash.com/photo-1760265848451-da2a551df239?w=600&q=80",
     span: "",
   },
 ];
@@ -238,7 +238,7 @@ export default function Home() {
         {/* background image */}
         <motion.div style={{ scale: heroScale }} className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1920&q=80"
+            src="https://images.unsplash.com/photo-1662944726441-a4ca20f6f3fe?w=1920&q=80"
             alt="Panzió kert és épület"
             fill
             className="object-cover"
@@ -330,7 +330,7 @@ export default function Home() {
               className="relative aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl"
             >
               <Image
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+                src="https://images.unsplash.com/photo-1719817846808-d6245ef5cb15?w=800&q=80"
                 alt="A Tölgyfa Panzió épülete"
                 fill
                 className="object-cover"
@@ -490,7 +490,7 @@ export default function Home() {
       {/* ═══ FULL-WIDTH IMAGE BREAK ═══ */}
       <section className="relative h-[50vh] overflow-hidden">
         <Image
-          src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1920&q=80"
+          src="https://images.unsplash.com/photo-1565025683005-85601fdf01a4?w=1920&q=80"
           alt="Balaton naplemente"
           fill
           className="object-cover"
@@ -573,7 +573,7 @@ export default function Home() {
         {/* background image */}
         <div className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=1920&q=80"
+            src="https://images.unsplash.com/photo-1737270811103-4cdfca9c67e7?w=1920&q=80"
             alt="Természet"
             fill
             className="object-cover"
@@ -808,7 +808,7 @@ export default function Home() {
         {/* background image */}
         <div className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1920&q=80"
+            src="https://images.unsplash.com/photo-1741665845499-aad6f2480052?w=1920&q=80"
             alt="Hotel este"
             fill
             className="object-cover"
